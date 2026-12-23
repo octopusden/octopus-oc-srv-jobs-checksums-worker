@@ -18,7 +18,7 @@ RUN apt-get --quiet --assume-yes update && \
 ENV PATH="/local/venv/bin:$PATH"
 
 RUN python3 -m pip install --upgrade pip && \
-    python3 -m pip install --upgrade setuptools wheel
+    python3 -m pip install --upgrade 'setuptools<82' wheel
 
 RUN rm -rf /build
 COPY --chown=root:root . /build
