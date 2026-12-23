@@ -1,4 +1,4 @@
-FROM debian:bullseye
+FROM debian:bookworm
 
 USER root
 
@@ -7,7 +7,7 @@ USER root
 RUN apt-get --quiet --assume-yes update && \
     apt-get --no-install-recommends --quiet --assume-yes install \
         python3-venv \
-        python3-pysvn \
+        python3-svn \
         python3-pip \
         python3-dev \
         libpq-dev \
