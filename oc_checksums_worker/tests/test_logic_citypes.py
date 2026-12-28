@@ -6,14 +6,20 @@ class RegistrationCiTypesTest(archive_test_case.ArchiveTestCase):
     def _test_citype_zip_unchanged(self, register_ci_type='STUFF', expected_ci_type='STUFF'):
         _gav_txt = 'test:file:0.1:txt'
         _gav_zip = 'test:archive:0.1:zip'
-        self.mvn.create_gav(_gav_txt)
+        _other_txt = 'test:other:0.1:txt'
+        # Keep both ZIP entries distinct and non-empty across runs.
+        for gav, content in ((_gav_txt, b'original file'), (_other_txt, b'other file')):
+            fixture = tempfile.NamedTemporaryFile()
+            self.addCleanup(fixture.close)
+            fixture.write(content)
+            self.mvn.set_gav_content(gav, fixture)
         self.register_check(gav=_gav_txt, citype=register_ci_type, depth=0)
         self.check_counters(Files=1, CheckSums=1, Locations=1, HistoricalLocations=1)
         self.assertEqual(self.ck_controller.get_file_by_location(_gav_txt, "NXS").ci_type.code, expected_ci_type)
 
         # lets drop some stuff in archive now!
         # ci_type shuld not be changed to 'FILE' while registering an archive
-        self.mvn.create_gav(_gav_zip, include=generate_many_different_gavs(1, p='txt', current=['test:file:0.1:txt']))
+        self.mvn.create_gav(_gav_zip, include=[_gav_txt, _other_txt])
         self.register_check(gav=_gav_zip, depth=1)
         self.check_counters(Files=3, CheckSums=3, Locations=4, HistoricalLocations=4)
         self.assertEqual(self.ck_controller.get_file_by_location(_gav_txt, "NXS").ci_type.code, expected_ci_type)
